@@ -60,6 +60,8 @@ if args.count >= 2, args[1] == "--cloud-selftest" {
 }
 if args.count >= 2, args[1] == "--docker-selftest" { exit(MainActor.assumeIsolated { DockerSelfTest.run() }) }
 if args.count >= 2, args[1] == "--agent-selftest" { exit(MainActor.assumeIsolated { AgentSelfTest.run() }) }
+if args.count >= 3, args[1] == "--telnet" { TelnetClient.run(host: args[2], port: args.count > 3 ? Int(args[3]) ?? 23 : 23) }
+if args.count >= 2, args[1] == "--features-selftest" { exit(MainActor.assumeIsolated { FeaturesSelfTest.run() }) }
 if args.count >= 2, args[1] == "--highlight-selftest" { exit(MainActor.assumeIsolated { HighlighterSelfTest.run() }) }
 
 TermDeckApp.main()

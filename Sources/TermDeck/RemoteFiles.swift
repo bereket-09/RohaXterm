@@ -81,7 +81,7 @@ struct SFTPRunner {
         // One command per line: a newline (or CR/NUL) inside a name would start a new sftp
         // command — including `!cmd`, which runs on this Mac.
         guard commands.allSatisfy({ !$0.unicodeScalars.contains { $0 == "\n" || $0 == "\r" || $0.value == 0 } }) else {
-            throw SFTPError.failed("A file or folder name contains a line break, which TermDeck refuses to send to sftp.")
+            throw SFTPError.failed("A file or folder name contains a line break, which RohaXterm refuses to send to sftp.")
         }
         let env = SSHCommand.environment(for: session)
         let script = commands.joined(separator: "\n") + "\n"
@@ -339,7 +339,7 @@ final class RemoteFilesModel: ObservableObject {
         var u = url
         var v = URLResourceValues()
         v.quarantineProperties = [kLSQuarantineTypeKey as String: kLSQuarantineTypeOtherDownload,
-                                  kLSQuarantineAgentNameKey as String: "TermDeck"]
+                                  kLSQuarantineAgentNameKey as String: "RohaXterm"]
         try? u.setResourceValues(v)
     }
 

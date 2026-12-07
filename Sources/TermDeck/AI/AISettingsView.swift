@@ -132,7 +132,7 @@ struct AISettingsView: View {
         }
         TextField("Custom executable (optional)", text: $cfg.antigravityCustomPath, prompt: Text("/path/to/antigrav-wrapper"))
             .font(.system(.body, design: .monospaced))
-        Text("Signed in through the Antigravity CLI (separate profile). TermDeck stores no key and never reads the CLI's profile. If the CLI reports it is not logged in, run \(cfg.antigravityAccount?.name ?? "antigrav1") once in Terminal to sign in. Requests run `\(cfg.antigravityAccount?.name ?? "antigrav1") -p … --sandbox --mode plan` in an empty temporary folder; the CLI's tools are never auto-approved.")
+        Text("Signed in through the Antigravity CLI (separate profile). RohaXterm stores no key and never reads the CLI's profile. If the CLI reports it is not logged in, run \(cfg.antigravityAccount?.name ?? "antigrav1") once in Terminal to sign in. Requests run `\(cfg.antigravityAccount?.name ?? "antigrav1") -p … --sandbox --mode plan` in an empty temporary folder; the CLI's tools are never auto-approved.")
             .font(.caption).foregroundStyle(.secondary)
     }
 

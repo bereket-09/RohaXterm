@@ -32,6 +32,9 @@ final class AskPassBroker: @unchecked Sendable {
         var symbol = "terminal"
         var color = ""
         var answeredFromVault: Set<String> = []
+        /// Password manager reference (op:// or bw:) for the session's own login, tried after the Keychain.
+        var secretRef = ""
+        var refAccounts: Set<String> = []
         let created = Date()
     }
 
@@ -76,8 +79,13 @@ final class AskPassBroker: @unchecked Sendable {
         // With a jump host, a bare prompt could come from either machine, so it never gets a
         // saved password: the user is asked instead.
         let redirected = SSHCommand.redirectsHost(s) || !s.jumpHost.isEmpty
-        grants[token] = Grant(allowed: allowed, defaultAccount: redirected ? "@redirected" : s.vaultAccount, sessionID: s.id,
-                              sessionName: s.name.isEmpty ? s.subtitle : s.name, symbol: s.symbol, color: s.color)
+        var g = Grant(allowed: allowed, defaultAccount: redirected ? "@redirected" : s.vaultAccount, sessionID: s.id,
+                      sessionName: s.name.isEmpty ? s.subtitle : s.name, symbol: s.symbol, color: s.color)
+        if ExternalSecrets.provider(of: s.secretRef) != nil {
+            g.secretRef = s.secretRef
+            g.refAccounts = Set([s.vaultAccount]).union(Self.resolvedAccounts(s))
+        }
+        grants[token] = g
         lock.unlock()
         return token
     }
@@ -201,6 +209,11 @@ final class AskPassBroker: @unchecked Sendable {
 
         if !isOTP, let account, markVaultUse(token, account), let stored = Vault.password(for: account) {
             if VaultGate.shared.unlock(reason: "use the saved password for \(account)") { return stored }
+        }
+        // Next source: the session's password manager (1Password / Bitwarden), once per connection.
+        if !isOTP, let account, g.refAccounts.contains(account), markVaultUse(token, "ref:" + account),
+           case .success(let v) = ExternalSecrets.fetch(g.secretRef) {
+            return v
         }
 
         let retry = account.map { a in

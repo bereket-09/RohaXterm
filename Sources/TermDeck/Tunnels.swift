@@ -318,7 +318,7 @@ struct TunnelEditor: View {
                     Text("Select…").tag(UUID?.none)
                     ForEach(sessions) { Text(label($0)).tag(UUID?.some($0.id)) }
                 }
-                Toggle("Start automatically when TermDeck launches", isOn: $tunnel.autoStart)
+                Toggle("Start automatically when RohaXterm launches", isOn: $tunnel.autoStart)
             }
             .formStyle(.grouped)
             HStack {

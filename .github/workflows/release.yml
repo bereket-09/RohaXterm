@@ -38,12 +38,12 @@ jobs:
           command -v cmake >/dev/null || brew install cmake
           scripts/build-rdp-deps.sh "$TERMDECK_RDP_PREFIX"
 
-      - name: Build TermDeck.app (ad-hoc signed)
+      - name: Build RohaXterm.app (ad-hoc signed)
         run: scripts/build-app.sh
 
       - name: Verify the bundle
         run: |
-          APP=dist/TermDeck.app
+          APP=dist/RohaXterm.app
           ls -l "$APP/Contents/Frameworks"
           # Only FreeRDP, WinPR and OpenSSL may ship (keeps GPL code out).
           extra=$(ls "$APP/Contents/Frameworks" | grep -Ev '^lib(freerdp3|freerdp-client3|winpr3|ssl|crypto)\.' || true)
@@ -63,11 +63,11 @@ jobs:
 
       - name: Package .dmg
         run: |
-          DMG="TermDeck-$(cat VERSION)-arm64.dmg"
+          DMG="RohaXterm-$(cat VERSION)-arm64.dmg"
           mkdir dmg
-          ditto dist/TermDeck.app dmg/TermDeck.app
+          ditto dist/RohaXterm.app dmg/RohaXterm.app
           ln -s /Applications dmg/Applications
-          hdiutil create -volname TermDeck -srcfolder dmg -ov -format UDZO "$DMG"
+          hdiutil create -volname RohaXterm -srcfolder dmg -ov -format UDZO "$DMG"
           shasum -a 256 "$DMG" | tee "$DMG.sha256"
 
       - name: Attach to the release
@@ -75,13 +75,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
-        run: gh release upload "$TAG" TermDeck-*.dmg TermDeck-*.dmg.sha256 --clobber
+        run: gh release upload "$TAG" RohaXterm-*.dmg RohaXterm-*.dmg.sha256 --clobber
 
       - name: Keep as a workflow artifact
         if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
-          name: TermDeck-dmg
+          name: RohaXterm-dmg
           path: |
-            TermDeck-*.dmg
-            TermDeck-*.dmg.sha256
+            RohaXterm-*.dmg
+            RohaXterm-*.dmg.sha256

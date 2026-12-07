@@ -88,7 +88,7 @@ final class ActivityViewModel: ObservableObject {
 
     func export(markdown: Bool) {
         let p = NSSavePanel()
-        p.nameFieldStringValue = "TermDeck activity \(TabItem.stamp()).\(markdown ? "md" : "csv")"
+        p.nameFieldStringValue = "RohaXterm activity \(TabItem.stamp()).\(markdown ? "md" : "csv")"
         p.allowedContentTypes = [markdown ? UTType(filenameExtension: "md") ?? .plainText : .commaSeparatedText]
         guard p.runModal() == .OK, let url = p.url else { return }
         let text = markdown ? Self.markdown(events, title: exportTitle) : Self.csv(events)
@@ -121,7 +121,7 @@ final class ActivityViewModel: ObservableObject {
     }
 
     static func markdown(_ ev: [ActivityEvent], title: String) -> String {
-        var out = "# TermDeck \(title)\n\n_Exported \(timeFmt.string(from: Date())). Activity recorded by TermDeck on this Mac. Commands typed in terminals are not recorded._\n\n"
+        var out = "# RohaXterm \(title)\n\n_Exported \(timeFmt.string(from: Date())). Activity recorded by RohaXterm on this Mac. Commands typed in terminals are not recorded._\n\n"
         out += "| Time | Customer | Session | Event | Details |\n|---|---|---|---|---|\n"
         for e in ev.reversed() {
             var d = [e.detail.replacingOccurrences(of: "\n", with: " · ")]
@@ -155,7 +155,7 @@ struct ActivityWindow: View {
                 Rectangle().fill(DS.hairline).frame(height: 1)
                 HStack(spacing: 6) {
                     Image(systemName: "info.circle").foregroundStyle(.tertiary)
-                    Text("Recorded by TermDeck on this Mac: connections, transfers, tunnels and changes. Commands typed in terminals are not recorded; server-side audit logs are separate.")
+                    Text("Recorded by RohaXterm on this Mac: connections, transfers, tunnels and changes. Commands typed in terminals are not recorded; server-side audit logs are separate.")
                         .lineLimit(2)
                     Spacer()
                 }

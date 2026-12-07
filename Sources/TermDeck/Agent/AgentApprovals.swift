@@ -209,7 +209,7 @@ struct AgentApprovalView: View {
                     .disabled(!armed || (req.destructive && !acknowledged))
             }
             .controlSize(.regular)
-            Text("Runs over TermDeck's own connection. Logged in the Activity Center. Change when to ask in Settings → AI Agents.")
+            Text("Runs over RohaXterm's own connection. Logged in the Activity Center. Change when to ask in Settings → AI Agents.")
                 .font(.system(size: 10.5)).foregroundStyle(.tertiary)
         }
         .padding(18)

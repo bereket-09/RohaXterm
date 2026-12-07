@@ -12,7 +12,7 @@ struct AgentSettingsView: View {
     @State private var claudeBusy = false
     @State private var copied: String?
 
-    private var exe: String { Bundle.main.executablePath ?? "/Applications/TermDeck.app/Contents/MacOS/TermDeck" }
+    private var exe: String { Bundle.main.executablePath ?? "/Applications/RohaXterm.app/Contents/MacOS/TermDeck" }
     private var claudeCommand: String { "claude mcp add --scope user termdeck -- \(SSHCommand.shellQuote(exe)) --mcp" }
     private var desktopJSON: String {
         """
@@ -36,7 +36,7 @@ struct AgentSettingsView: View {
                 Toggle(isOn: $enabled) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Let AI tools use my sessions")
-                        Text("Claude Code, VS Code, Claude Desktop, Cursor and other MCP clients can list your servers and run commands through TermDeck, with no tab open and no password prompts. Passwords and keys stay in TermDeck's vault; the AI never sees them.")
+                        Text("Claude Code, VS Code, Claude Desktop, Cursor and other MCP clients can list your servers and run commands through RohaXterm, with no tab open and no password prompts. Passwords and keys stay in RohaXterm's vault; the AI never sees them.")
                             .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -58,7 +58,7 @@ struct AgentSettingsView: View {
                     ForEach(AgentMode.allCases) { Text($0.title).tag($0.rawValue) }
                 }
                 .pickerStyle(.radioGroup)
-                Text("Destructive commands (rm -rf, reboot, mkfs, DROP TABLE, docker rm …) always ask, in every mode. Approvals appear as a floating TermDeck window and time out after 3 minutes. “Allow for 30 min” trusts one AI conversation on one server for a while; sudo and anything touching credentials (keys, .env, shadow …) still ask. Typing into a terminal always asks unless you trust everything.")
+                Text("Destructive commands (rm -rf, reboot, mkfs, DROP TABLE, docker rm …) always ask, in every mode. Approvals appear as a floating RohaXterm window and time out after 3 minutes. “Allow for 30 min” trusts one AI conversation on one server for a while; sudo and anything touching credentials (keys, .env, shadow …) still ask. Typing into a terminal always asks unless you trust everything.")
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 if !status.activeGrants.isEmpty {
                     HStack {

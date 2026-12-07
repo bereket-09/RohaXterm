@@ -717,7 +717,7 @@ final class Copilot: ObservableObject {
         guard let tab else { error = "No active terminal to run this in."; return }
         let c = CommandSafety.clean(command)
         if TerminalInjector.hasControlCharacters(c) {
-            error = "This command contains hidden control characters, so TermDeck won't type it. Copy it and check it yourself."
+            error = "This command contains hidden control characters, so RohaXterm won't type it. Copy it and check it yourself."
             return
         }
         pendingRun = PendingRun(tabID: tab.id, command: c, sessionName: tab.session.name.isEmpty ? tab.session.subtitle : tab.session.name,
@@ -740,7 +740,7 @@ final class Copilot: ObservableObject {
         guard let tab, tab.hasTerminal, tab.status == .connected else { error = "The terminal is not connected."; return }
         let c = CommandSafety.clean(command)
         if TerminalInjector.hasControlCharacters(c) {
-            error = "This text contains hidden control characters, so TermDeck won't type it."
+            error = "This text contains hidden control characters, so RohaXterm won't type it."
             return
         }
         guard let p = TerminalInjector.payload(c, bracketed: bracketedPaste(tab), execute: false) else {

@@ -12,10 +12,26 @@ struct SessionEditor: View {
     @State private var hasJumpSaved = false
     @State private var folderText = ""
     @State private var section: Section = .general
+    @State private var secretTest: Task<Void, Never>?
+    @State private var secretResult: String?
+
+    /// Reads the reference once to check it works. The value itself is never shown.
+    private func testSecret() {
+        let ref = session.secretRef
+        secretResult = nil
+        secretTest = Task {
+            let r = await Task.detached { ExternalSecrets.fetch(ref) }.value
+            switch r {
+            case .success(let v): secretResult = "✓ Found a password (\(v.count) characters). It's used when the Keychain has none."
+            case .failure(let e): secretResult = e.message
+            }
+            secretTest = nil
+        }
+    }
 
     enum Section: String, CaseIterable, Identifiable {
         case general = "General", auth = "Authentication", network = "Network"
-        case terminal = "Terminal", rdp = "Remote Desktop", aws = "AWS SSM", appearance = "Appearance", notes = "Notes"
+        case terminal = "Terminal", rdp = "Remote Desktop", aws = "AWS SSM", appearance = "Appearance", automation = "Guard & Hooks", notes = "Notes"
         var id: String { rawValue }
         var symbol: String {
             switch self {
@@ -26,6 +42,7 @@ struct SessionEditor: View {
             case .rdp: "display"
             case .aws: "cloud"
             case .appearance: "paintpalette"
+            case .automation: "shield.lefthalf.filled"
             case .notes: "note.text"
             }
         }
@@ -34,8 +51,10 @@ struct SessionEditor: View {
     private var sections: [Section] {
         switch session.kind {
         case .rdp: [.general, .auth, .rdp, .appearance, .notes]
-        case .ssm: [.general, .aws, .terminal, .appearance, .notes]
-        default: [.general, .auth, .network, .terminal, .appearance, .notes]
+        case .ssm: [.general, .aws, .terminal, .appearance, .automation, .notes]
+        case .telnet: [.general, .terminal, .appearance, .automation, .notes]
+        case .vnc: [.general, .appearance, .automation, .notes]
+        default: [.general, .auth, .network, .terminal, .appearance, .automation, .notes]
         }
     }
 
@@ -90,7 +109,7 @@ struct SessionEditor: View {
             Picker("", selection: $session.kind) {
                 ForEach(SessionKind.allCases.filter { $0 != .local }) { Text($0.label).tag($0) }
             }
-            .pickerStyle(.segmented).labelsHidden().frame(width: 260)
+            .pickerStyle(.segmented).labelsHidden().frame(width: 380)
         }
         .padding(.horizontal, 14).padding(.vertical, 10)
         .background(DS.chrome)
@@ -147,8 +166,32 @@ struct SessionEditor: View {
         case .rdp: rdp
         case .aws: aws
         case .appearance: appearance
+        case .automation: automation
         case .notes: notes
         }
+    }
+
+    @ViewBuilder private var automation: some View {
+        SwiftUI.Section {
+            Picker("Confirm risky commands", selection: $session.commandGuard) {
+                Text("Automatic (production sessions)").tag(GuardSetting.auto)
+                Text("Always for this session").tag(GuardSetting.always)
+                Text("Never for this session").tag(GuardSetting.never)
+            }
+            Text("Before rm -rf, reboot, DROP TABLE and similar commands are sent, RohaXterm asks you to confirm. Automatic means sessions tagged prod, production or live, or in a red folder.")
+                .font(.system(size: 11)).foregroundStyle(.secondary)
+        } header: { Text("Command guard") }
+        SwiftUI.Section {
+            TextField("Before connecting", text: $session.hooks.before, prompt: Text("e.g. vpn-up.sh or aws sso login"), axis: .vertical)
+                .font(mono).lineLimit(1...4)
+            TextField("After disconnecting", text: $session.hooks.after, prompt: Text("e.g. vpn-down.sh"), axis: .vertical)
+                .font(mono).lineLimit(1...4)
+            Picker("Time limit", selection: $session.hooks.timeout) {
+                ForEach([10, 30, 60, 120, 300], id: \.self) { Text("\($0) s").tag($0) }
+            }
+            Text("Runs on this Mac with zsh. TERMDECK_HOST, TERMDECK_USER, TERMDECK_PORT and TERMDECK_SESSION are set. If the before hook fails, the session doesn't connect.")
+                .font(.system(size: 11)).foregroundStyle(.secondary)
+        } header: { Text("Local hooks") }
     }
 
     private var mono: Font { .system(size: 12, design: .monospaced) }
@@ -189,6 +232,14 @@ struct SessionEditor: View {
                     Vault.delete(session.vaultAccount); hasSaved = false
                 }
                 .buttonStyle(.link).font(.system(size: 11))
+            }
+            HStack {
+                TextField("Password manager", text: $session.secretRef, prompt: Text("op://Vault/Item/password  or  bw:item (optional)")).font(mono)
+                Button(secretTest == nil ? "Test" : "Testing…") { testSecret() }
+                    .disabled(ExternalSecrets.provider(of: session.secretRef) == nil || secretTest != nil)
+            }
+            if let secretResult {
+                Text(secretResult).font(.system(size: 11)).foregroundStyle(secretResult.hasPrefix("✓") ? Color.green : .orange)
             }
             if session.kind != .rdp {
                 HStack {
@@ -244,7 +295,7 @@ struct SessionEditor: View {
                 Stepper("", value: $session.fontSize, in: 0...32, step: 1).labelsHidden()
             }
             Toggle("Log output to ~/Library/Logs/TermDeck", isOn: $session.logOutput)
-            Toggle("Add TermDeck shell aliases (ll, la… — Settings ▸ Terminal)", isOn: Binding(
+            Toggle("Add RohaXterm shell aliases (ll, la… — Settings ▸ Terminal)", isOn: Binding(
                 get: { !session.noShellAliases }, set: { session.noShellAliases = !$0 }))
         }
     }
@@ -283,7 +334,7 @@ struct SessionEditor: View {
         } header: {
             Text("AWS Systems Manager")
         } footer: {
-            Text("TermDeck runs “aws ssm start-session” with AWS-StartInteractiveCommand, so it works when SSH over SSM is not allowed. Needs the AWS CLI and the Session Manager plugin. Tunnels through this session use SSM port forwarding. Tip: paste an “aws ssm start-session …” command into Quick Connect.")
+            Text("RohaXterm runs “aws ssm start-session” with AWS-StartInteractiveCommand, so it works when SSH over SSM is not allowed. Needs the AWS CLI and the Session Manager plugin. Tunnels through this session use SSM port forwarding. Tip: paste an “aws ssm start-session …” command into Quick Connect.")
                 .font(.system(size: 11)).foregroundStyle(.secondary)
         }
     }

@@ -117,6 +117,14 @@ final class TDTerminalView: TerminalView, TerminalViewDelegate, LocalProcessDele
             }
             return
         }
+        if CommandGuard.applies(to: owner.session), data.contains(13) || data.contains(10) {
+            // Enter (or a paste with a newline): check what is about to run.
+            let typed = data.count == 1 ? CommandGuard.typedCommand(fromPromptLine: lastLine) : String(decoding: data, as: UTF8.self)
+            if !CommandGuard.risks(typed).isEmpty, !CommandGuard.allow(typed, in: owner, source: "command") {
+                if data.count == 1 { process.send(data: ArraySlice([3])) }   // Ctrl-C clears the typed line
+                return
+            }
+        }
         process.send(data: data)
         if let win = owner.window, win.broadcast, !owner.excludeFromBroadcast {
             for peer in win.broadcastTargets(from: owner) { peer.receiveBroadcast(data) }
@@ -274,7 +282,7 @@ final class TabItem: NSObject, ObservableObject, Identifiable {
 
     private func buildView() {
         switch session.kind {
-        case .ssh, .local, .ssm:
+        case .ssh, .local, .ssm, .telnet:
             let tv = TDTerminalView(frame: NSRect(x: 0, y: 0, width: 800, height: 500))
             tv.owner = self
             let container = TerminalContainer(terminal: tv)
@@ -299,6 +307,8 @@ final class TabItem: NSObject, ObservableObject, Identifiable {
             view = NSHostingView(rootView: FileBrowserView(model: model, standalone: true))
         case .rdp:
             view = NSHostingView(rootView: RDPTabView(tab: self))
+        case .vnc:
+            view = NSHostingView(rootView: VNCTabView(tab: self))
         }
     }
 
@@ -462,6 +472,30 @@ final class TabItem: NSObject, ObservableObject, Identifiable {
     }
 
     func start() {
+        let before = session.hooks.before.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !before.isEmpty, session.kind != .rdp, session.kind != .local else { startNow(); return }
+        status = .connecting
+        terminal?.feed(text: "\u{1b}[2m— running the before-connect hook —\u{1b}[0m\r\n")
+        let s = session, id = connectionID
+        Task { @MainActor [weak self] in
+            let r = await HookRunner.run(before, session: s, event: "before", timeout: TimeInterval(max(5, s.hooks.timeout)))
+            guard let self, self.connectionID == id, !self.userClosed else { return }
+            if !r.output.isEmpty {
+                self.terminal?.feed(text: r.output.replacingOccurrences(of: "\n", with: "\r\n") + (r.output.hasSuffix("\n") ? "" : "\r\n"))
+            }
+            if r.status == 0 {
+                self.startNow()
+            } else {
+                self.terminal?.feed(text: "\u{1b}[31mThe before-connect hook " + (r.status.map { "exited with \($0)" } ?? "timed out")
+                                    + ", so RohaXterm did not connect. Press R to try again.\u{1b}[0m\r\n")
+                Activity.log(.connection, "hook-before", "Before-connect hook stopped \(s.name)", session: s,
+                             detail: String(r.output.suffix(400)), status: .failed)
+                self.status = .ended(r.status ?? 124)
+            }
+        }
+    }
+
+    private func startNow() {
         if session.kind != .rdp { beginAttempt() }
         status = .connecting
         userClosed = false
@@ -518,6 +552,29 @@ final class TabItem: NSObject, ObservableObject, Identifiable {
             confirmWhenUp()
         case .rdp:
             status = .idle
+        case .telnet:
+            guard let tv = terminal else { return }
+            let exe = Bundle.main.executablePath ?? CommandLine.arguments[0]
+            var env = ProcessInfo.processInfo.environment
+            env["TERM"] = "xterm-256color"
+            for k in env.keys where k.hasPrefix("TERMDECK_") { env.removeValue(forKey: k) }
+            launch(tv, exe: exe, args: ["--telnet", session.host, String(session.port > 0 ? session.port : 23)],
+                   env: env.map { "\($0.key)=\($0.value)" }, execName: "telnet")
+            status = .connected
+            connectedAt = Date()
+            let id = connectionID
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
+                guard let self, self.connectionID == id, self.status == .connected else { return }
+                self.markConnected()
+            }
+        case .vnc:
+            if VNCLauncher.open(session) {
+                status = .connected
+                connectedAt = Date()
+                markConnected()
+            } else {
+                status = .ended(1)
+            }
         }
     }
 
@@ -736,6 +793,7 @@ final class TabItem: NSObject, ObservableObject, Identifiable {
     private func logEnd(exitCode: Int32?, byUser: Bool) {
         guard !endLogged, attemptAt != nil, session.kind != .local else { return }
         endLogged = true
+        HookRunner.runAfter(session)
         if let c = confirmedAt {
             let dur = Date().timeIntervalSince(c)
             let dropped = !byUser && exitCode != nil && exitCode != 0
@@ -880,6 +938,7 @@ final class WindowModel: ObservableObject {
     /// Customer page shown in the main area while no tab is selected.
     @Published var customerPage: String?
     @Published var showShortcuts = false
+    @Published var showPalette = false
 
     func openCustomer(_ folder: String) {
         customerPage = folder
@@ -951,7 +1010,7 @@ final class WindowModel: ObservableObject {
     }
 
     enum SidebarPane: String, CaseIterable {
-        case sessions = "Sessions", customers = "Customers", files = "Files", docker = "Docker", telecom = "Telecom", kube = "Kubernetes", aws = "AWS", ai = "AI", tunnels = "Tunnels"
+        case sessions = "Sessions", customers = "Customers", files = "Files", docker = "Docker", telecom = "Telecom", kube = "Kubernetes", aws = "AWS", ai = "AI", tunnels = "Tunnels", snippets = "Snippets"
         var symbol: String {
             switch self {
             case .customers: "building.2"
@@ -963,6 +1022,7 @@ final class WindowModel: ObservableObject {
             case .kube: "circle.hexagongrid"
             case .aws: "cloud"
             case .tunnels: "point.3.connected.trianglepath.dotted"
+            case .snippets: "chevron.right.square"
             }
         }
     }
@@ -1072,7 +1132,7 @@ final class WindowModel: ObservableObject {
             let names = live.prefix(5).map(\.title).joined(separator: ", ") + (live.count > 5 ? " …" : "")
             lines.append("\(live.count) connected session\(live.count == 1 ? "" : "s") will be closed: \(names)")
         }
-        if !unsaved.isEmpty { lines.append("Edited files not uploaded yet: \(unsaved.joined(separator: ", ")). TermDeck will try to upload them now.") }
+        if !unsaved.isEmpty { lines.append("Edited files not uploaded yet: \(unsaved.joined(separator: ", ")). RohaXterm will try to upload them now.") }
         a.informativeText = lines.joined(separator: "\n\n")
         a.addButton(withTitle: "Close")
         a.addButton(withTitle: "Cancel")

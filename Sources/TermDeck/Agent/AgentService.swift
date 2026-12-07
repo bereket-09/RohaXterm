@@ -66,7 +66,7 @@ final class AgentService: @unchecked Sendable {
     private func serve(_ fd: Int32) {
         defer { close(fd) }
         guard let pid = Self.peerPID(fd), Self.isTermDeck(pid) else {
-            Self.write(fd, ["error": "denied: only TermDeck's own MCP bridge may connect"], lock: NSLock())
+            Self.write(fd, ["error": "denied: only RohaXterm's own MCP bridge may connect"], lock: NSLock())
             return
         }
         let host = Self.hostApp(of: pid)
@@ -98,7 +98,7 @@ final class AgentService: @unchecked Sendable {
         if tool == "hello" { return .text("ok") }
         let policy = AgentPolicy.current
         guard policy.enabled else {
-            return .error("TermDeck's AI agent access is turned off. Ask the user to turn it on in TermDeck → Settings → AI Agents.")
+            return .error("RohaXterm's AI agent access is turned off. Ask the user to turn it on in RohaXterm → Settings → AI Agents.")
         }
         guard AgentTools.names.contains(tool) else { return .error("Unknown tool \(tool).") }
         AgentStatus.shared.touch(client)
@@ -262,7 +262,7 @@ final class AgentService: @unchecked Sendable {
                          detail: answer == .timedOut ? "No answer within 3 minutes" : "Denied by the user", status: .info)
             return .error(answer == .timedOut
                           ? "The user did not approve this within 3 minutes, so it was not run."
-                          : "The user denied this in TermDeck. It was not run. Do not retry; ask the user how to proceed.")
+                          : "The user denied this in RohaXterm. It was not run. Do not retry; ask the user how to proceed.")
         }
     }
 
@@ -306,7 +306,7 @@ final class AgentService: @unchecked Sendable {
         if policy.mode == .ask, let denied = await approve(command: "Open an interactive terminal tab (logs in with your saved credentials)",
                                                            kind: .openTab, session: s, client: client, policy: policy, forceAsk: true) { return denied }
         guard let window = WindowRegistry.all.first else {
-            return .error("No TermDeck window is open.")
+            return .error("No RohaXterm window is open.")
         }
         window.open(s)
         Activity.log(.ai, "agent-open-tab", "\(client.label) opened a tab for \(s.name)", session: s, status: .info)
@@ -465,7 +465,7 @@ final class AgentService: @unchecked Sendable {
             if l.contains("terminal.app") { return "Terminal" }
             if l.contains("iterm") { return "iTerm" }
             if l.contains("tabby") { return "Tabby" }
-            if l.contains("termdeck.app") { return "TermDeck" }
+            if l.contains("termdeck.app") || l.contains("rohaxterm.app") { return "RohaXterm" }
         }
         return names.first.map { ($0 as NSString).lastPathComponent } ?? "unknown"
     }

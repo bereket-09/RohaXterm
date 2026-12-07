@@ -1,18 +1,18 @@
-TermDeck
+RohaXterm (formerly TermDeck)
 Copyright (c) 2026 Roha Labs and bereket-zelalem
 Licensed under the MIT License (see LICENSE).
 
-The TermDeck source code is MIT-licensed. A built TermDeck.app also contains
+The RohaXterm source code is MIT-licensed. A built RohaXterm.app also contains
 third-party software under its own licences. scripts/build-app.sh copies each
-one's licence text into TermDeck.app/Contents/Resources/Licenses/.
+one's licence text into RohaXterm.app/Contents/Resources/Licenses/.
 
-Linked into the TermDeck binary
+Linked into the RohaXterm binary
 - SwiftTerm (MIT) - https://github.com/migueldeicaza/SwiftTerm
 
 Release downloads (the .dmg on GitHub)
 Built by scripts/build-rdp-deps.sh: FreeRDP is compiled from source without
 FFmpeg, so no x264, x265 or other GPL code is included. These are all the
-libraries in TermDeck.app/Contents/Frameworks:
+libraries in RohaXterm.app/Contents/Frameworks:
 - FreeRDP 3.34.2: libfreerdp3, libfreerdp-client3 (Apache-2.0)
   https://www.freerdp.com
 - WinPR 3.34.2: libwinpr3 (Apache-2.0), part of FreeRDP

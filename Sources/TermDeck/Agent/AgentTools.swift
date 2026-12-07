@@ -30,7 +30,7 @@ enum AgentTools {
             [
                 "name": "list_sessions",
                 "title": "List saved SSH sessions",
-                "description": "Lists the user's saved servers in TermDeck with id, name, folder (customer / environment), user@host and whether a tab is open. Filter with query (matches name, host, folder, tags).",
+                "description": "Lists the user's saved servers in RohaXterm with id, name, folder (customer / environment), user@host and whether a tab is open. Filter with query (matches name, host, folder, tags).",
                 "inputSchema": schema([
                     "query": ["type": "string", "description": "Optional text to filter by name, host, folder or tag."],
                 ], required: []),
@@ -39,7 +39,7 @@ enum AgentTools {
             [
                 "name": "run_command",
                 "title": "Run a command on a server",
-                "description": "Runs a shell command (POSIX sh, non-interactive, no TTY) on a saved session over TermDeck's own SSH connection and returns exit code, stdout and stderr. No tab is opened. Read-only commands may run immediately; others can wait for the user's approval in TermDeck.",
+                "description": "Runs a shell command (POSIX sh, non-interactive, no TTY) on a saved session over RohaXterm's own SSH connection and returns exit code, stdout and stderr. No tab is opened. Read-only commands may run immediately; others can wait for the user's approval in RohaXterm.",
                 "inputSchema": schema([
                     "session": sessionProp,
                     "command": ["type": "string", "description": "The shell command or short script to run."],
@@ -62,14 +62,14 @@ enum AgentTools {
             [
                 "name": "list_tabs",
                 "title": "List open terminal tabs",
-                "description": "Lists the terminal tabs open in TermDeck windows (id, session, status, which one is in front).",
+                "description": "Lists the terminal tabs open in RohaXterm windows (id, session, status, which one is in front).",
                 "inputSchema": schema([:], required: []),
                 "annotations": ["readOnlyHint": true, "openWorldHint": false],
             ],
             [
                 "name": "open_tab",
                 "title": "Open a session in a visible tab",
-                "description": "Opens an interactive terminal tab for a session in TermDeck so the user (and read_terminal / screenshot_terminal) can see it. Only use when the user wants a visible terminal.",
+                "description": "Opens an interactive terminal tab for a session in RohaXterm so the user (and read_terminal / screenshot_terminal) can see it. Only use when the user wants a visible terminal.",
                 "inputSchema": schema(["session": sessionProp], required: ["session"]),
                 "annotations": ["readOnlyHint": false, "openWorldHint": false],
             ],

@@ -40,7 +40,7 @@ enum Vault {
         if status == errSecItemNotFound {
             var add = base
             add[kSecValueData as String] = data
-            add[kSecAttrLabel as String] = "TermDeck: \(account)"
+            add[kSecAttrLabel as String] = "RohaXterm: \(account)"
             add[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlocked
             let ok = SecItemAdd(add as CFDictionary, nil) == errSecSuccess
             if ok { Activity.log(.admin, "vault-save", "Saved login \(account) to the vault", status: .info) }

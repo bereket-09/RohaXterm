@@ -149,7 +149,7 @@ struct ShellLinkBar: View {
                         Text(statusText).font(.system(size: 10)).foregroundStyle(.secondary).lineLimit(2)
                     } else {
                         Text("ssh \(target)").font(.system(size: 11, weight: .semibold, design: .monospaced)).lineLimit(1)
-                        Text("Not a saved session, so TermDeck can't read it.").font(.system(size: 10)).foregroundStyle(.secondary)
+                        Text("Not a saved session, so RohaXterm can't read it.").font(.system(size: 10)).foregroundStyle(.secondary)
                     }
                 }
                 Spacer(minLength: 4)

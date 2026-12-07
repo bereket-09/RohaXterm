@@ -1,7 +1,7 @@
 import Foundation
 
 enum SessionKind: String, Codable, CaseIterable, Identifiable {
-    case ssh, sftp, rdp, local, ssm
+    case ssh, sftp, rdp, local, ssm, telnet, vnc
     var id: String { rawValue }
     var label: String {
         switch self {
@@ -10,6 +10,8 @@ enum SessionKind: String, Codable, CaseIterable, Identifiable {
         case .rdp: "RDP"
         case .local: "Local shell"
         case .ssm: "AWS SSM"
+        case .telnet: "Telnet"
+        case .vnc: "VNC"
         }
     }
     var symbol: String {
@@ -19,6 +21,8 @@ enum SessionKind: String, Codable, CaseIterable, Identifiable {
         case .rdp: "display"
         case .local: "apple.terminal"
         case .ssm: "cloud"
+        case .telnet: "network"
+        case .vnc: "rectangle.on.rectangle"
         }
     }
     var defaultPort: Int {
@@ -26,6 +30,8 @@ enum SessionKind: String, Codable, CaseIterable, Identifiable {
         case .ssh, .sftp: 22
         case .rdp: 3389
         case .local, .ssm: 0
+        case .telnet: 23
+        case .vnc: 5900
         }
     }
 }
@@ -72,6 +78,8 @@ struct Session: Codable, Identifiable, Hashable {
     var port: Int = 22
     var username: String = ""
     var keyPath: String = ""
+    /// Password manager reference used after the Keychain: op://vault/item/field or bw:item.
+    var secretRef: String = ""
     var jumpHost: String = ""
     var jumpPort: Int = 22
     var jumpUser: String = ""
@@ -99,6 +107,10 @@ struct Session: Codable, Identifiable, Hashable {
     var compression: Bool = false
     /// Don't type TermDeck's shell aliases into this session.
     var noShellAliases: Bool = false
+    /// Ask before risky commands: automatic (production only), always or never.
+    var commandGuard: GuardSetting = .auto
+    /// Local commands run before connecting (a non-zero exit cancels) and after the tab closes.
+    var hooks = SessionHooks()
     /// Logo key of the OS last seen on this server (e.g. "debian"); set on connect.
     var osID: String = ""
     /// Free-form labels such as "db", "smsc", "primary" (shown on the customer page).
@@ -156,6 +168,7 @@ struct Session: Codable, Identifiable, Hashable {
         port = try c.decodeIfPresent(Int.self, forKey: .port) ?? kind.defaultPort
         username = try c.decodeIfPresent(String.self, forKey: .username) ?? ""
         keyPath = try c.decodeIfPresent(String.self, forKey: .keyPath) ?? ""
+        secretRef = try c.decodeIfPresent(String.self, forKey: .secretRef) ?? ""
         jumpHost = try c.decodeIfPresent(String.self, forKey: .jumpHost) ?? ""
         jumpPort = try c.decodeIfPresent(Int.self, forKey: .jumpPort) ?? 22
         jumpUser = try c.decodeIfPresent(String.self, forKey: .jumpUser) ?? ""
@@ -177,6 +190,8 @@ struct Session: Codable, Identifiable, Hashable {
         compression = try c.decodeIfPresent(Bool.self, forKey: .compression) ?? false
         noShellAliases = try c.decodeIfPresent(Bool.self, forKey: .noShellAliases) ?? false
         osID = try c.decodeIfPresent(String.self, forKey: .osID) ?? ""
+        commandGuard = try c.decodeIfPresent(GuardSetting.self, forKey: .commandGuard) ?? .auto
+        hooks = try c.decodeIfPresent(SessionHooks.self, forKey: .hooks) ?? SessionHooks()
         tags = try c.decodeIfPresent([String].self, forKey: .tags) ?? []
     }
 }

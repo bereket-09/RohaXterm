@@ -347,7 +347,7 @@ struct TerminalSettings: View {
                 Stepper("Size: \(Int(s.fontSize)) pt", value: $s.fontSize, in: 8...36, step: 1)
                 Slider(value: $s.terminalPadding, in: 0...24, step: 2) { Text("Padding: \(Int(s.terminalPadding)) px") }
                 ThemePreview(theme: s.theme, font: s.font())
-                Text("Want more fonts? `brew install --cask font-jetbrains-mono font-fira-code font-hack-nerd-font`, then restart TermDeck.")
+                Text("Want more fonts? `brew install --cask font-jetbrains-mono font-fira-code font-hack-nerd-font`, then restart RohaXterm.")
                     .font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
             }
             Section("Mouse & keyboard") {
@@ -362,6 +362,7 @@ struct TerminalSettings: View {
                 Toggle("Show server info bar under SSH tabs", isOn: $s.showServerBar)
             }
             ShellAliasSettings()
+            CommandGuardSettings()
         }
         .formStyle(.grouped)
     }
@@ -501,6 +502,32 @@ struct FilesSettings: View {
     }
 }
 
+/// 1Password / Bitwarden as extra password sources. The Keychain stays the vault.
+struct PasswordManagerSettings: View {
+    @State private var bwKey = ""
+    @State private var hasBWKey = Vault.password(for: ExternalSecrets.bitwardenSessionAccount) != nil
+    private let op = ExternalSecrets.toolPath("op")
+    private let bw = ExternalSecrets.toolPath("bw")
+
+    var body: some View {
+        Section {
+            LabeledContent("1Password CLI") { Text(op ?? "Not installed (brew install 1password-cli)").foregroundStyle(.secondary) }
+            LabeledContent("Bitwarden CLI") { Text(bw ?? "Not installed (brew install bitwarden-cli)").foregroundStyle(.secondary) }
+            HStack {
+                SecureField("Bitwarden session key", text: $bwKey, prompt: Text(hasBWKey ? "Saved in Keychain" : "Output of bw unlock --raw"))
+                Button("Save") {
+                    Vault.setPassword(bwKey, for: ExternalSecrets.bitwardenSessionAccount); bwKey = ""; hasBWKey = true
+                }.disabled(bwKey.isEmpty)
+                if hasBWKey {
+                    Button("Forget") { Vault.delete(ExternalSecrets.bitwardenSessionAccount); hasBWKey = false }
+                }
+            }
+        } header: { Text("Password managers") } footer: {
+            Text("Give a session a reference such as op://Vault/Item/password or bw:item-name (Session → Authentication). RohaXterm tries the Keychain first, then the password manager, then asks you. Values read from a password manager are never saved.")
+        }
+    }
+}
+
 struct VaultSettings: View {
     @State private var accounts: [String] = Vault.accounts()
     @ObservedObject var s = AppSettings.shared
@@ -516,8 +543,9 @@ struct VaultSettings: View {
                     Button("Lock Now") { VaultGate.shared.lockNow() }
                 }
             } header: { Text("Protection") } footer: {
-                Text("Saved passwords are released only to connections TermDeck started itself, and never to other apps.")
+                Text("Saved passwords are released only to connections RohaXterm started itself, and never to other apps.")
             }
+            PasswordManagerSettings()
             Section {
                 Picker("Keep activity history for", selection: Binding(
                     get: { UserDefaults.standard.object(forKey: "activityRetentionDays") as? Int ?? 365 },
@@ -549,7 +577,7 @@ struct VaultSettings: View {
             } header: {
                 HStack { Text("Saved logins"); Spacer(); Button("Refresh") { accounts = Vault.accounts() }.controlSize(.small) }
             } footer: {
-                Text("Stored in your macOS login Keychain (service “TermDeck”), keyed by user@host and shared by every session with that login. Nothing secret is written to TermDeck's own files.")
+                Text("Stored in your macOS login Keychain (service “TermDeck”), keyed by user@host and shared by every session with that login. Nothing secret is written to RohaXterm's own files.")
             }
         }
         .formStyle(.grouped)
@@ -559,7 +587,7 @@ struct VaultSettings: View {
 // MARK: - About
 
 enum AppInfo {
-    static let name = "TermDeck"
+    static let name = "RohaXterm"
     static let author = "Bereket Zelalem"
     static var version: String {
         (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "dev"

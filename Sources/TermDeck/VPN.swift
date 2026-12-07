@@ -312,7 +312,7 @@ final class VPNMonitor: ObservableObject {
             return
         }
         Activity.log(.admin, connect ? "vpn-connect" : "vpn-disconnect",
-                     "\(connect ? "Connecting" : "Disconnecting") \(s.provider.name) from TermDeck", detail: s.neConfigs.first ?? "", status: .info)
+                     "\(connect ? "Connecting" : "Disconnecting") \(s.provider.name) from RohaXterm", detail: s.neConfigs.first ?? "", status: .info)
         lastError[s.id] = nil
         busy.insert(s.id)
         pending[s.id] = connect

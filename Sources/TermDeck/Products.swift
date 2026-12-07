@@ -103,7 +103,7 @@ struct ProductCatalog: Codable, Equatable {
     static func load(_ url: URL) -> ProductCatalog? {
         guard let d = try? Data(contentsOf: url) else { return nil }
         do { return try JSONDecoder().decode(ProductCatalog.self, from: d) }
-        catch { NSLog("TermDeck: products.json not loaded: \(error)"); return nil }
+        catch { NSLog("RohaXterm: products.json not loaded: \(error)"); return nil }
     }
 
     func product(id: String) -> Product? { products.first { $0.id == id } }

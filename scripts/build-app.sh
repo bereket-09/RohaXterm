@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds TermDeck.app into ./dist (no Xcode needed, just the Command Line Tools).
+# Builds RohaXterm.app into ./dist (no Xcode needed, just the Command Line Tools).
 #   scripts/build-app.sh            release build
 #   scripts/build-app.sh --install  also copy to /Applications
 set -euo pipefail
@@ -16,7 +16,7 @@ SCRATCH="${TERMDECK_SCRATCH:-.build}"
 swift build -c release --scratch-path "$SCRATCH"
 BIN="$(swift build -c release --scratch-path "$SCRATCH" --show-bin-path)/TermDeck"
 
-APP=dist/TermDeck.app
+APP=dist/RohaXterm.app
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/TermDeck"
@@ -58,8 +58,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>CFBundleName</key><string>TermDeck</string>
-  <key>CFBundleDisplayName</key><string>TermDeck</string>
+  <key>CFBundleName</key><string>RohaXterm</string>
+  <key>CFBundleDisplayName</key><string>RohaXterm</string>
   <key>CFBundleIdentifier</key><string>app.termdeck.TermDeck</string>
   <key>CFBundleExecutable</key><string>TermDeck</string>
   <key>CFBundlePackageType</key><string>APPL</string>
@@ -96,7 +96,11 @@ codesign --verify --strict "$APP"
 echo "Built $APP (signed: ${IDENTITY:-ad-hoc})"
 
 if [ "${1:-}" = "--install" ]; then
-  rm -rf /Applications/TermDeck.app
+  rm -rf /Applications/RohaXterm.app
   cp -R "$APP" /Applications/
-  echo "Installed /Applications/TermDeck.app"
+  # Formerly TermDeck.app: replace it with a link so MCP client configs and shortcuts
+  # that point at /Applications/TermDeck.app/Contents/MacOS/TermDeck keep working.
+  if [ -e /Applications/TermDeck.app ] && [ ! -L /Applications/TermDeck.app ]; then rm -rf /Applications/TermDeck.app; fi
+  [ -e /Applications/TermDeck.app ] || ln -s RohaXterm.app /Applications/TermDeck.app
+  echo "Installed /Applications/RohaXterm.app"
 fi

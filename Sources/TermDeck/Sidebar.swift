@@ -48,6 +48,9 @@ struct SessionTreeView: View {
                     Button("Collapse All") { tree.expanded = [] }
                     Divider()
                     Button("Import from MobaXterm…") { Importer.pickAndImportMoba() }
+                    Button("Import from ~/.ssh/config…") { ImportSources.importSSHConfig() }
+                    Button("Import Ansible Inventory…") { ImportSources.pickAnsible() }
+                    Button("Import Terraform State…") { ImportSources.pickTerraform() }
                 } label: { Image(systemName: "ellipsis") }
                     .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
                     .help("More").accessibilityLabel("More session actions")

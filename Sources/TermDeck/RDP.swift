@@ -126,6 +126,19 @@ final class RDPSessionModel: ObservableObject {
         if password == nil, !triedVault {
             triedVault = true
             password = Vault.password(for: session.vaultAccount)
+            if password == nil, ExternalSecrets.provider(of: session.secretRef) != nil {
+                // Keychain has nothing: try the password manager off the main thread.
+                setPhase(.connecting)
+                let s = session
+                Task.detached {
+                    let r = ExternalSecrets.fetch(s.secretRef)
+                    await MainActor.run {
+                        if case .success(let v) = r { self.password = v }
+                        self.beginConnect()
+                    }
+                }
+                return
+            }
         }
         guard let pw = password else {
             setPhase(.needsPassword(retry: false, message: nil))

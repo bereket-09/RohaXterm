@@ -5,7 +5,7 @@ struct TermDeckApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
 
     var body: some Scene {
-        WindowGroup("TermDeck", for: WindowRequest.self) { $request in
+        WindowGroup("RohaXterm", for: WindowRequest.self) { $request in
             MainWindow(request: request)
         }
         .defaultSize(width: 1360, height: 840)
@@ -59,7 +59,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         guard live > 0, MainActor.assumeIsolated({ AppSettings.shared.confirmCloseLive }) else { Self.isTerminating = true; return .terminateNow }
         let a = NSAlert()
-        a.messageText = "Quit TermDeck?"
+        a.messageText = "Quit RohaXterm?"
         a.informativeText = "\(live) connected session\(live == 1 ? "" : "s") will be closed."
         a.addButton(withTitle: "Quit")
         a.addButton(withTitle: "Cancel")
@@ -114,7 +114,7 @@ enum Importer {
         if showResult {
             let a = NSAlert()
             a.messageText = "MobaXterm import"
-            a.informativeText = msg + "\n\nPasswords are not imported. TermDeck asks once per login and saves it in your Keychain."
+            a.informativeText = msg + "\n\nPasswords are not imported. RohaXterm asks once per login and saves it in your Keychain."
             a.runModal()
         }
         return msg
@@ -127,7 +127,7 @@ struct TermDeckCommands: Commands {
 
     var body: some Commands {
         CommandGroup(replacing: .appInfo) {
-            Button("About TermDeck") { AppInfo.showAboutPanel() }
+            Button("About RohaXterm") { AppInfo.showAboutPanel() }
         }
         CommandGroup(after: .newItem) {
             Button("New Local Terminal") { model?.openLocal() }
@@ -136,8 +136,15 @@ struct TermDeckCommands: Commands {
                 .keyboardShortcut("n", modifiers: [.command, .shift])
             Button("Quick Connect…") { model?.quickConnectFocus += 1 }
                 .keyboardShortcut("l", modifiers: .command)
+            Button("Command Palette…") { model?.showPalette.toggle() }
+                .keyboardShortcut("p", modifiers: .command)
+            Button("Command Palette (All Actions)…") { model?.showPalette.toggle() }
+                .keyboardShortcut("p", modifiers: [.command, .shift])
             Divider()
             Button("Import from MobaXterm…") { Importer.pickAndImportMoba() }
+            Button("Import from ~/.ssh/config…") { ImportSources.importSSHConfig() }
+            Button("Import Ansible Inventory…") { ImportSources.pickAnsible() }
+            Button("Import Terraform State…") { ImportSources.pickTerraform() }
         }
         CommandGroup(replacing: .saveItem) {
             Button("Close Tab") {
@@ -164,7 +171,7 @@ struct TermDeckCommands: Commands {
         CommandGroup(replacing: .help) {
             Button("Keyboard Shortcuts") { model?.showShortcuts = true }
                 .keyboardShortcut("/", modifiers: .command)
-            Button("About TermDeck") { AppInfo.showAboutPanel() }
+            Button("About RohaXterm") { AppInfo.showAboutPanel() }
         }
         CommandMenu("AI") {
             Button("Ask AI About Selection") {
@@ -246,6 +253,8 @@ struct TermDeckCommands: Commands {
                 .keyboardShortcut("5", modifiers: [.command, .control])
             Button("Tunnels Panel") { model?.showSidebar = true; model?.sidebarPane = .tunnels }
                 .keyboardShortcut("4", modifiers: [.command, .control])
+            Button("Snippets Panel") { model?.showSidebar = true; model?.sidebarPane = .snippets }
+                .keyboardShortcut("6", modifiers: [.command, .control])
             Button("Toggle Side Panel") { model?.showSidebar.toggle() }
                 .keyboardShortcut("s", modifiers: [.command, .control])
             Divider()

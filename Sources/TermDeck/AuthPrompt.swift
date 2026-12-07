@@ -154,7 +154,7 @@ struct SecretPromptView: View {
             if ctx.allowSave {
                 Toggle(isOn: $save) {
                     VStack(alignment: .leading, spacing: 1) {
-                        Text("Remember in TermDeck vault").font(.system(size: 12))
+                        Text("Remember in RohaXterm vault").font(.system(size: 12))
                         Text("Stored in your macOS Keychain. You won't be asked again for this login.")
                             .font(.system(size: 10.5)).foregroundStyle(.secondary)
                     }
@@ -164,7 +164,7 @@ struct SecretPromptView: View {
 
             HStack {
                 Image(systemName: "lock.shield").foregroundStyle(.tertiary)
-                Text("Only connections TermDeck started can use saved passwords.").font(.system(size: 10.5)).foregroundStyle(.tertiary)
+                Text("Only connections RohaXterm started can use saved passwords.").font(.system(size: 10.5)).foregroundStyle(.tertiary)
                 Spacer()
             }
 

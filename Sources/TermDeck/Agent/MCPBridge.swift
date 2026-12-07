@@ -41,7 +41,7 @@ enum MCPBridge {
             reply(id, [
                 "protocolVersion": supportedVersions.contains(asked) ? asked : supportedVersions[1],
                 "capabilities": ["tools": ["listChanged": false]],
-                "serverInfo": ["name": "termdeck", "title": "TermDeck", "version": AppInfo.version],
+                "serverInfo": ["name": "termdeck", "title": "RohaXterm", "version": AppInfo.version],
                 "instructions": AgentTools.serverInstructions,
             ])
         case "ping":
@@ -83,7 +83,7 @@ final class AppConnection: @unchecked Sendable {
 
     func call(tool: String, args: [String: Any], client: String) -> [String: Any] {
         guard let fd = connect() else {
-            return Self.toolError("TermDeck is not running and could not be started. Open TermDeck and try again.")
+            return Self.toolError("RohaXterm is not running and could not be started. Open RohaXterm and try again.")
         }
         let id = UUID().uuidString
         let sem = DispatchSemaphore(value: 0)
@@ -92,7 +92,7 @@ final class AppConnection: @unchecked Sendable {
         // Approvals can take minutes; the app enforces its own timeout.
         _ = sem.wait(timeout: .now() + 1200)
         lock.lock(); let r = waiting.removeValue(forKey: id)?.1; lock.unlock()
-        guard let r else { return Self.toolError("Lost the connection to TermDeck (was it quit?). Try again.") }
+        guard let r else { return Self.toolError("Lost the connection to RohaXterm (was it quit?). Try again.") }
         if let e = r["error"] as? String { return Self.toolError(e) }
         return ["content": r["content"] ?? [], "isError": r["isError"] as? Bool ?? false]
     }

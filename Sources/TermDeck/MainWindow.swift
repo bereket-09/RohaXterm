@@ -53,7 +53,7 @@ struct MainWindow: View {
             }
         }
         .background(DS.panel)
-        .navigationTitle(model.active?.title ?? "TermDeck")
+        .navigationTitle(model.active?.title ?? "RohaXterm")
         .toolbar { toolbar }
         .sheet(item: $model.editing) { s in
             SessionEditor(session: s) { saved, connect in
@@ -70,6 +70,14 @@ struct MainWindow: View {
             Button("Close", role: .destructive) { model.close(tab) }
         } message: { tab in Text("“\(tab.title)” is still connected.") }
         .sheet(isPresented: $model.showShortcuts) { ShortcutsSheet() }
+        .overlay(alignment: .top) {
+            if model.showPalette {
+                ZStack(alignment: .top) {
+                    Color.black.opacity(0.001).ignoresSafeArea().onTapGesture { model.showPalette = false }
+                    CommandPalette(model: model).padding(.top, 60)
+                }
+            }
+        }
         .focusedSceneObject(model)
         .onAppear {
             WindowRegistry.register(model)
@@ -89,7 +97,7 @@ struct MainWindow: View {
         }
         .onChange(of: model.activeID) { _, _ in updateStats() }
         .onChange(of: model.active?.status) { _, _ in updateStats() }
-        .alert("TermDeck", isPresented: Binding(get: { store.lastError != nil }, set: { if !$0 { store.lastError = nil } })) {
+        .alert("RohaXterm", isPresented: Binding(get: { store.lastError != nil }, set: { if !$0 { store.lastError = nil } })) {
             Button("OK") { store.lastError = nil }
         } message: { Text(store.lastError ?? "") }
     }
@@ -154,6 +162,7 @@ struct MainWindow: View {
                 Button { openWindow(value: WindowRequest()) } label: { Label("New Window", systemImage: "macwindow.badge.plus") }
                 Divider()
                 Button { Importer.pickAndImportMoba() } label: { Label("Import from MobaXterm…", systemImage: "square.and.arrow.down") }
+                Button { ImportSources.importSSHConfig() } label: { Label("Import from ~/.ssh/config…", systemImage: "square.and.arrow.down") }
             } label: { Image(systemName: "plus") }
                 .menuIndicator(.hidden)
                 .help("New session, local shell or window")
@@ -429,6 +438,8 @@ struct SidePanel: View {
                 CopilotPanel(window: model)
             case .tunnels:
                 TunnelsPanel()
+            case .snippets:
+                SnippetsPanel(window: model)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -832,7 +843,7 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 12) {
                         AppMark(size: 40)
-                        Text("TermDeck").font(.system(size: 24, weight: .semibold))
+                        Text("RohaXterm").font(.system(size: 24, weight: .semibold))
                     }
                     Text("Press ⌘L to find a session or type user@host, or pick up where you left off.")
                         .font(.system(size: 13)).foregroundStyle(.secondary)
@@ -989,7 +1000,7 @@ enum ServerPaneText {
         if let tab, tab.session.kind == .local {
             return tab.shellSSHTarget == nil
                 ? "This is a Local shell. Run ssh to one of your saved servers here, or open an SSH tab, to see \(what)."
-                : "Not a saved session, so TermDeck can't read it. Save it, or open it as an SSH tab, to see \(what)."
+                : "Not a saved session, so RohaXterm can't read it. Save it, or open it as an SSH tab, to see \(what)."
         }
         return "Open an SSH tab to see \(what)."
     }

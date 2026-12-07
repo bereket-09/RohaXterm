@@ -13,15 +13,15 @@ enum AskPass {
         let env = ProcessInfo.processInfo.environment
         guard let socketPath = env["TERMDECK_ASKPASS_SOCKET"], let token = env["TERMDECK_ASKPASS_TOKEN"],
               !socketPath.isEmpty, !token.isEmpty else {
-            fail("TermDeck askpass: no broker for this connection")
+            fail("RohaXterm askpass: no broker for this connection")
         }
 
         let fd = socket(AF_UNIX, SOCK_STREAM, 0)
-        guard fd >= 0 else { fail("TermDeck askpass: socket failed") }
+        guard fd >= 0 else { fail("RohaXterm askpass: socket failed") }
         var addr = sockaddr_un()
         addr.sun_family = sa_family_t(AF_UNIX)
         let bytes = Array(socketPath.utf8)
-        guard bytes.count < MemoryLayout.size(ofValue: addr.sun_path) else { fail("TermDeck askpass: bad socket path") }
+        guard bytes.count < MemoryLayout.size(ofValue: addr.sun_path) else { fail("RohaXterm askpass: bad socket path") }
         withUnsafeMutableBytes(of: &addr.sun_path) { raw in
             raw.copyBytes(from: bytes)
             raw[bytes.count] = 0
@@ -29,7 +29,7 @@ enum AskPass {
         let rc = withUnsafePointer(to: &addr) {
             $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { connect(fd, $0, socklen_t(MemoryLayout<sockaddr_un>.size)) }
         }
-        guard rc == 0 else { fail("TermDeck askpass: TermDeck is not running") }
+        guard rc == 0 else { fail("RohaXterm askpass: RohaXterm is not running") }
 
         guard var req = try? JSONSerialization.data(withJSONObject: ["token": token, "prompt": prompt]) else { exit(1) }
         req.append(0x0A)
@@ -51,7 +51,7 @@ enum AskPass {
             FileHandle.standardOutput.write(Data(((obj["value"] ?? "") + "\n").utf8))
             exit(0)
         case "deny":
-            fail("TermDeck askpass: request refused")
+            fail("RohaXterm askpass: request refused")
         default:
             exit(1)
         }
