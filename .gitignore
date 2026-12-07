@@ -1,4 +1,6 @@
 .build/
+*.dmg
+*.sha256
 dist/
 .DS_Store
 *.xcodeproj

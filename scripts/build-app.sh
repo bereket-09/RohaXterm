@@ -5,9 +5,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# FreeRDP 3 (embedded RDP) comes from Homebrew at build time: brew install freerdp
-if [ ! -f /opt/homebrew/include/freerdp3/freerdp/freerdp.h ]; then
-  echo "FreeRDP headers not found. Run: brew install freerdp" >&2
+# FreeRDP 3 (embedded RDP) comes from Homebrew (brew install freerdp), or from
+# TERMDECK_RDP_PREFIX as filled by scripts/build-rdp-deps.sh (no GPL codecs).
+RDP_PREFIX="${TERMDECK_RDP_PREFIX:-/opt/homebrew}"
+if [ ! -f "$RDP_PREFIX/include/freerdp3/freerdp/freerdp.h" ]; then
+  echo "FreeRDP headers not found in $RDP_PREFIX. Run: brew install freerdp" >&2
   exit 1
 fi
 SCRATCH="${TERMDECK_SCRATCH:-.build}"
@@ -34,7 +36,12 @@ LIC="$APP/Contents/Resources/Licenses"
 rm -rf "$LIC"; mkdir -p "$LIC/TermDeck" "$LIC/SwiftTerm"
 cp LICENSE NOTICE "$LIC/TermDeck/"
 cp .build/checkouts/SwiftTerm/LICENSE* "$LIC/SwiftTerm/" 2>/dev/null || true
+# A source-built prefix carries its own licence folders.
+if [ -d "$RDP_PREFIX/licenses" ]; then
+  cp -R "$RDP_PREFIX"/licenses/* "$LIC/"
+fi
 for lib in "$APP"/Contents/Frameworks/*.dylib; do
+  [ -d "$RDP_PREFIX/licenses" ] && break
   src=$(realpath "/opt/homebrew/lib/$(basename "$lib")" 2>/dev/null) || continue
   case "$src" in /opt/homebrew/Cellar/*) ;; *) continue ;; esac
   keg=$(echo "$src" | cut -d/ -f1-6)            # /opt/homebrew/Cellar/<formula>/<version>

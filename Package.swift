@@ -1,9 +1,10 @@
 // swift-tools-version:6.0
 import PackageDescription
 
-// FreeRDP 3 comes from Homebrew (`brew install freerdp`). scripts/build-app.sh
-// copies the dylibs into the .app and rewrites their install names.
-let brew = "/opt/homebrew"
+// FreeRDP 3 comes from Homebrew (`brew install freerdp`), or from the prefix that
+// scripts/build-rdp-deps.sh fills (release builds). scripts/build-app.sh copies the
+// dylibs into the .app and rewrites their install names.
+let rdp = Context.environment["TERMDECK_RDP_PREFIX"] ?? "/opt/homebrew"
 
 let package = Package(
     name: "TermDeck",
@@ -16,10 +17,10 @@ let package = Package(
             name: "CFreeRDPBridge",
             path: "Sources/CFreeRDPBridge",
             cSettings: [
-                .unsafeFlags(["-I\(brew)/include/freerdp3", "-I\(brew)/include/winpr3", "-Wno-deprecated-declarations"]),
+                .unsafeFlags(["-I\(rdp)/include/freerdp3", "-I\(rdp)/include/winpr3", "-Wno-deprecated-declarations"]),
             ],
             linkerSettings: [
-                .unsafeFlags(["-L\(brew)/lib"]),
+                .unsafeFlags(["-L\(rdp)/lib"]),
                 .linkedLibrary("freerdp-client3"),
                 .linkedLibrary("freerdp3"),
                 .linkedLibrary("winpr3"),

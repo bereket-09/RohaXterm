@@ -1,0 +1,87 @@
+name: release
+
+# Builds the downloadable .dmg. Runs only when a release is published, or by hand
+# (which keeps the result as a workflow artifact instead of attaching it).
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      TERMDECK_RDP_PREFIX: ${{ github.workspace }}/.build-rdp
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the tag matches VERSION
+        if: github.event_name == 'release'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: test "$TAG" = "v$(cat VERSION)"
+
+      - name: Cache FreeRDP and OpenSSL
+        id: rdp
+        uses: actions/cache@v4
+        with:
+          path: .build-rdp
+          key: rdp-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/build-rdp-deps.sh') }}
+
+      - name: Build FreeRDP (no FFmpeg) and OpenSSL
+        if: steps.rdp.outputs.cache-hit != 'true'
+        run: |
+          command -v cmake >/dev/null || brew install cmake
+          scripts/build-rdp-deps.sh "$TERMDECK_RDP_PREFIX"
+
+      - name: Build TermDeck.app (ad-hoc signed)
+        run: scripts/build-app.sh
+
+      - name: Verify the bundle
+        run: |
+          APP=dist/TermDeck.app
+          ls -l "$APP/Contents/Frameworks"
+          # Only FreeRDP, WinPR and OpenSSL may ship (keeps GPL code out).
+          extra=$(ls "$APP/Contents/Frameworks" | grep -Ev '^lib(freerdp3|freerdp-client3|winpr3|ssl|crypto)\.' || true)
+          test -z "$extra" || { echo "unexpected libraries: $extra"; exit 1; }
+          for f in "$APP/Contents/MacOS/TermDeck" "$APP"/Contents/Frameworks/*.dylib; do
+            if otool -L "$f" | tail -n +2 | grep -E '/opt/homebrew|/usr/local|\.build-rdp'; then
+              echo "$f links outside the bundle"; exit 1
+            fi
+            minos=$(vtool -show-build "$f" | awk '/minos/ {print $2; exit}')
+            echo "$f minos $minos"
+            test "${minos%%.*}" -le 14
+          done
+          find "$APP/Contents/Resources/Licenses" -type f
+          codesign --verify --strict --deep "$APP"
+          # Loads every bundled library and exits.
+          "$APP/Contents/MacOS/TermDeck" --list
+
+      - name: Package .dmg
+        run: |
+          DMG="TermDeck-$(cat VERSION)-arm64.dmg"
+          mkdir dmg
+          ditto dist/TermDeck.app dmg/TermDeck.app
+          ln -s /Applications dmg/Applications
+          hdiutil create -volname TermDeck -srcfolder dmg -ov -format UDZO "$DMG"
+          shasum -a 256 "$DMG" | tee "$DMG.sha256"
+
+      - name: Attach to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" TermDeck-*.dmg TermDeck-*.dmg.sha256 --clobber
+
+      - name: Keep as a workflow artifact
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: TermDeck-dmg
+          path: |
+            TermDeck-*.dmg
+            TermDeck-*.dmg.sha256

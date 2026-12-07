@@ -15,8 +15,12 @@ def deps(path):
     out = subprocess.run(["otool", "-L", path], capture_output=True, text=True, check=True).stdout.splitlines()[1:]
     return [l.strip().split(" (")[0] for l in out]
 
+PREFIXES = ["/opt/homebrew/", "/usr/local/"]
+if os.environ.get("TERMDECK_RDP_PREFIX"):
+    PREFIXES.append(os.environ["TERMDECK_RDP_PREFIX"].rstrip("/") + "/")
+
 def is_external(p):
-    return p.startswith("/opt/homebrew/") or p.startswith("/usr/local/")
+    return p.startswith(tuple(PREFIXES))
 
 def run(*a):
     subprocess.run(list(a), check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

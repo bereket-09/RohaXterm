@@ -9,19 +9,23 @@ one's licence text into TermDeck.app/Contents/Resources/Licenses/.
 Linked into the TermDeck binary
 - SwiftTerm (MIT) - https://github.com/migueldeicaza/SwiftTerm
 
-Bundled in TermDeck.app/Contents/Frameworks (from Homebrew at build time)
-- FreeRDP 3 and WinPR (Apache-2.0) - https://www.freerdp.com
-- OpenSSL, libssl and libcrypto (Apache-2.0) - https://www.openssl.org
-- Libraries that FreeRDP links to, each under its own licence:
-  FFmpeg (libavcodec, libavformat, libavutil, libavfilter, libavdevice,
-  libswscale, libswresample), x264, x265, SVT-AV1, dav1d, libvpx, libvmaf,
-  LAME, mpg123, Opus, libfido2, libcbor, jansson, libusb, uriparser, xz/liblzma,
-  libX11, libxcb, libXau, libXdmcp, libXext.
+Release downloads (the .dmg on GitHub)
+Built by scripts/build-rdp-deps.sh: FreeRDP is compiled from source without
+FFmpeg, so no x264, x265 or other GPL code is included. These are all the
+libraries in TermDeck.app/Contents/Frameworks:
+- FreeRDP 3.34.2: libfreerdp3, libfreerdp-client3 (Apache-2.0)
+  https://www.freerdp.com
+- WinPR 3.34.2: libwinpr3 (Apache-2.0), part of FreeRDP
+- OpenSSL 3.5.10: libssl, libcrypto (Apache-2.0) https://www.openssl.org
+The system's zlib and Apple frameworks are used, not bundled.
 
-The Homebrew FFmpeg build is configured with GPL components (x264, x265). A
-TermDeck.app built against it is distributed under the GPL as a whole. To ship
-a binary under MIT terms only, build FreeRDP against an LGPL-only FFmpeg (or
-without FFmpeg).
+Local builds against Homebrew's FreeRDP
+A plain scripts/build-app.sh bundles whatever Homebrew's FreeRDP links to:
+FreeRDP, WinPR, OpenSSL, FFmpeg, x264, x265, SVT-AV1, dav1d, libvpx, libvmaf,
+LAME, mpg123, Opus, libfido2, libcbor, jansson, libusb, uriparser, xz/liblzma,
+libX11, libxcb, libXau, libXdmcp, libXext and similar, each under its own
+licence. That FFmpeg includes GPL components (x264, x265), so such a build
+falls under the GPL as a whole: do not redistribute it under MIT terms only.
 
 OS logos on session icons come from Simple Icons (CC0 1.0) -
 https://simpleicons.org. The logos are trademarks of their owners.
