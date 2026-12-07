@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- The local self-signed identity has no Team ID, so the bundled FreeRDP
+	     dylibs can't pass library validation; everything else in the hardened
+	     runtime stays on (notably: DYLD_* environment variables are ignored,
+	     so another process can't inject code into TermDeck to read the vault). -->
+	<key>com.apple.security.cs.disable-library-validation</key>
+	<true/>
+</dict>
+</plist>

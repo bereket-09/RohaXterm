@@ -1,0 +1,300 @@
+{
+  "installRoots" : [
+    "/opt/acme"
+  ],
+  "products" : [
+    {
+      "components" : [
+        {
+          "exact" : [
+
+          ],
+          "name" : "SMPP server",
+          "ports" : [
+            2775
+          ],
+          "prefix" : [
+            "smpp-server"
+          ],
+          "role" : "Accepts SMPP binds from applications and partners.",
+          "units" : [
+
+          ]
+        },
+        {
+          "exact" : [
+
+          ],
+          "name" : "SMPP client",
+          "ports" : [
+
+          ],
+          "prefix" : [
+            "smpp-client"
+          ],
+          "role" : "Binds out to partner SMSCs over SMPP to deliver traffic.",
+          "units" : [
+
+          ]
+        },
+        {
+          "exact" : [
+
+          ],
+          "name" : "SS7 module",
+          "ports" : [
+
+          ],
+          "prefix" : [
+            "ss7-gateway"
+          ],
+          "role" : "MAP over SIGTRAN towards the HLR and MSCs.",
+          "units" : [
+
+          ]
+        },
+        {
+          "exact" : [
+
+          ],
+          "name" : "Routing",
+          "ports" : [
+            9101
+          ],
+          "prefix" : [
+            "router"
+          ],
+          "role" : "Chooses the route for every message.",
+          "units" : [
+
+          ]
+        },
+        {
+          "exact" : [
+
+          ],
+          "name" : "Retries",
+          "ports" : [
+            9102
+          ],
+          "prefix" : [
+            "retry-worker"
+          ],
+          "role" : "Re-queues failed deliveries.",
+          "units" : [
+
+          ]
+        },
+        {
+          "exact" : [
+
+          ],
+          "name" : "HTTP client",
+          "ports" : [
+
+          ],
+          "prefix" : [
+            "http-client"
+          ],
+          "units" : [
+
+          ]
+        },
+        {
+          "exact" : [
+
+          ],
+          "name" : "Orchestrator",
+          "ports" : [
+
+          ],
+          "prefix" : [
+            "orchestrator"
+          ],
+          "units" : [
+
+          ]
+        },
+        {
+          "exact" : [
+
+          ],
+          "health" : "curl -s http://127.0.0.1:9100/health",
+          "name" : "Management backend",
+          "ports" : [
+
+          ],
+          "prefix" : [
+            "smsc-admin"
+          ],
+          "role" : "Configuration API for the web console.",
+          "units" : [
+            "acme-smsc-admin"
+          ]
+        },
+        {
+          "exact" : [
+
+          ],
+          "name" : "SMSC core",
+          "ports" : [
+
+          ],
+          "prefix" : [
+            "smsc-core"
+          ],
+          "units" : [
+
+          ]
+        }
+      ],
+      "id" : "smsc",
+      "isInfra" : false,
+      "markers" : [
+        "smsc"
+      ],
+      "name" : "SMSC",
+      "notes" : "Acme SMSC (example). Modules run as containers (acme/enterprise-*) or from /opt/acme/<module>. SMPP on 2775.",
+      "symbol" : "message"
+    },
+    {
+      "components" : [
+        {
+          "exact" : [
+            "dra"
+          ],
+          "health" : "systemctl status acme-dra --no-pager",
+          "name" : "DRA core",
+          "ports" : [
+            3868
+          ],
+          "prefix" : [
+            "dra-core"
+          ],
+          "role" : "Routes Diameter between peers by realm and application.",
+          "units" : [
+            "acme-dra"
+          ]
+        },
+        {
+          "exact" : [
+
+          ],
+          "name" : "Management backend",
+          "ports" : [
+            9200
+          ],
+          "prefix" : [
+            "dra-admin"
+          ],
+          "units" : [
+
+          ]
+        },
+        {
+          "exact" : [
+
+          ],
+          "name" : "Management GUI",
+          "ports" : [
+
+          ],
+          "prefix" : [
+            "dra-gui"
+          ],
+          "units" : [
+
+          ]
+        }
+      ],
+      "id" : "dra",
+      "isInfra" : false,
+      "markers" : [
+
+      ],
+      "name" : "DRA",
+      "notes" : "Acme DRA (example). systemd acme-dra.service, Diameter on 3868.",
+      "symbol" : "arrow.triangle.branch"
+    },
+    {
+      "components" : [
+        {
+          "exact" : [
+
+          ],
+          "name" : "Redis",
+          "ports" : [
+            6379
+          ],
+          "prefix" : [
+            "redis-cluster",
+            "redis"
+          ],
+          "units" : [
+            "redis",
+            "redis-server"
+          ]
+        },
+        {
+          "exact" : [
+
+          ],
+          "name" : "Kafka",
+          "ports" : [
+            9092
+          ],
+          "prefix" : [
+            "kafka"
+          ],
+          "units" : [
+            "kafka"
+          ]
+        },
+        {
+          "exact" : [
+
+          ],
+          "name" : "Cassandra / Scylla",
+          "ports" : [
+            9042
+          ],
+          "prefix" : [
+            "cassandra",
+            "scylla"
+          ],
+          "units" : [
+            "cassandra",
+            "scylla-server"
+          ]
+        },
+        {
+          "exact" : [
+
+          ],
+          "name" : "PostgreSQL",
+          "ports" : [
+            5432
+          ],
+          "prefix" : [
+            "postgres",
+            "postgresql"
+          ],
+          "units" : [
+            "postgresql"
+          ]
+        }
+      ],
+      "id" : "infra",
+      "isInfra" : true,
+      "markers" : [
+
+      ],
+      "name" : "Data stores",
+      "symbol" : "cylinder.split.1x2"
+    }
+  ],
+  "stripImagePrefixes" : [
+    "enterprise-"
+  ],
+  "title" : "Acme products"
+}

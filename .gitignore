@@ -1,0 +1,11 @@
+.build/
+dist/
+.DS_Store
+*.xcodeproj
+.swiftpm/
+.build-rdp/
+dist-preview/
+.build-*/
+
+# A user products catalogue never belongs in the repo
+products.json

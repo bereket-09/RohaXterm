@@ -1,0 +1,7 @@
+# Fake secrets used as redaction fixtures in Sources/TermDeck/AI/AISelfTest.swift.
+# Current lines carry gitleaks:allow; these fingerprints cover older commits.
+bd41e8e685f64ea6e9229d885d13c44386fba1b8:Sources/TermDeck/AI/AISelfTest.swift:generic-api-key:52
+b3b7001c7018e5973e7c57ec9f026649e7f2ec84:Sources/TermDeck/AI/AISelfTest.swift:private-key:14
+b3b7001c7018e5973e7c57ec9f026649e7f2ec84:Sources/TermDeck/AI/AISelfTest.swift:curl-auth-user:34
+b3b7001c7018e5973e7c57ec9f026649e7f2ec84:Sources/TermDeck/AI/AISelfTest.swift:stripe-access-token:38
+b3b7001c7018e5973e7c57ec9f026649e7f2ec84:Sources/TermDeck/AI/AISelfTest.swift:jwt:24

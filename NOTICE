@@ -1,0 +1,27 @@
+TermDeck
+Copyright (c) 2026 Bereket Zelalem
+Licensed under the MIT License (see LICENSE).
+
+The TermDeck source code is MIT-licensed. A built TermDeck.app also contains
+third-party software under its own licences. scripts/build-app.sh copies each
+one's licence text into TermDeck.app/Contents/Resources/Licenses/.
+
+Linked into the TermDeck binary
+- SwiftTerm (MIT) - https://github.com/migueldeicaza/SwiftTerm
+
+Bundled in TermDeck.app/Contents/Frameworks (from Homebrew at build time)
+- FreeRDP 3 and WinPR (Apache-2.0) - https://www.freerdp.com
+- OpenSSL, libssl and libcrypto (Apache-2.0) - https://www.openssl.org
+- Libraries that FreeRDP links to, each under its own licence:
+  FFmpeg (libavcodec, libavformat, libavutil, libavfilter, libavdevice,
+  libswscale, libswresample), x264, x265, SVT-AV1, dav1d, libvpx, libvmaf,
+  LAME, mpg123, Opus, libfido2, libcbor, jansson, libusb, uriparser, xz/liblzma,
+  libX11, libxcb, libXau, libXdmcp, libXext.
+
+The Homebrew FFmpeg build is configured with GPL components (x264, x265). A
+TermDeck.app built against it is distributed under the GPL as a whole. To ship
+a binary under MIT terms only, build FreeRDP against an LGPL-only FFmpeg (or
+without FFmpeg).
+
+OS logos on session icons come from Simple Icons (CC0 1.0) -
+https://simpleicons.org. The logos are trademarks of their owners.
