@@ -1,6 +1,6 @@
 # RohaXterm: SSH, SFTP, RDP, VNC and AWS SSM client for Mac
 
-[![Latest release](https://img.shields.io/github/v/release/bereket-09/termdeck?label=download)](https://github.com/bereket-09/termdeck/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/bereket-09/RohaXterm?label=download)](https://github.com/bereket-09/RohaXterm/releases/latest)
 ![macOS 14+ on Apple Silicon](https://img.shields.io/badge/macOS-14%2B%20Apple%20Silicon-black?logo=apple)
 [![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -12,7 +12,7 @@ It gives you a folder tree of saved sessions, a Keychain vault so you aren't ask
 
 ## Download
 
-**[Download the latest release (.dmg)](https://github.com/bereket-09/termdeck/releases/latest)** for Apple Silicon Macs on macOS 14 or later.
+**[Download the latest release (.dmg)](https://github.com/bereket-09/RohaXterm/releases/latest)** for Apple Silicon Macs on macOS 14 or later.
 
 1. Open the `.dmg` and drag **RohaXterm** into **Applications**.
 2. The app is not notarized by Apple, so macOS blocks the first launch. Do one of these once:
@@ -196,7 +196,7 @@ docs/                        platform assessment, backlog audit, screenshots
 
 ## Files on disk
 
-RohaXterm was called TermDeck; its data folder and Keychain service keep the old name so existing installs carry on unchanged.
+The data folder and Keychain service use the app's internal name, `TermDeck`.
 
 - Library: `~/Library/Application Support/TermDeck/library.json` (no secrets)
 - Customer host facts: `~/Library/Application Support/TermDeck/hostfacts.json`
