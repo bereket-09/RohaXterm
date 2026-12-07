@@ -106,7 +106,7 @@ final class VPNMonitor: ObservableObject {
 
     func isBusy(_ id: String) -> Bool { busy.contains(id) || pending[id] != nil }
 
-    static let hubBundleID = "com.bereket09.vpnhub"
+    static let hubBundleID = "com.rohalabs.vpnhub"
     private var timer: Timer?
     private var refreshing = false
 
