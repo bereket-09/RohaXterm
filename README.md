@@ -1,8 +1,28 @@
-# TermDeck
+# TermDeck: SSH, SFTP, RDP and AWS SSM client for Mac
 
-**A native macOS session manager for SSH, SFTP, RDP and AWS SSM, with the MobaXterm habits you already have.**
+[![Latest release](https://img.shields.io/github/v/release/bereket-09/termdeck?label=download)](https://github.com/bereket-09/termdeck/releases/latest)
+![macOS 14+ on Apple Silicon](https://img.shields.io/badge/macOS-14%2B%20Apple%20Silicon-black?logo=apple)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+**TermDeck is a free, open-source SSH client and session manager for macOS, with SFTP, RDP and AWS SSM built in, and the MobaXterm habits you already have.**
 
 It gives you a folder tree of saved sessions, a Keychain vault so you aren't asked for passwords again, a file browser next to every SSH tab, live server stats, and a customer view of your fleet. It can also let AI tools run commands on your servers without ever seeing a password.
+
+**Looking for an alternative?** If you want a MobaXterm alternative for macOS, or an open-source option next to Termius or Royal TSX, TermDeck covers saved sessions, SSH tabs, SFTP, tunnels and RDP in one native app. It imports `MobaXterm.ini` bookmarks. It is Mac-only, has no cloud sync, team sharing, mobile app or VNC client, and is much younger than those tools.
+
+## Download
+
+**[Download the latest release (.dmg)](https://github.com/bereket-09/termdeck/releases/latest)** for Apple Silicon Macs on macOS 14 or later.
+
+1. Open the `.dmg` and drag **TermDeck** into **Applications**.
+2. The app is not notarized by Apple, so macOS blocks the first launch. Do one of these once:
+   - Try to open it, then go to **System Settings → Privacy & Security** and click **Open Anyway** (on macOS 14, right-click the app → **Open** also works).
+   - Or run:
+     ```bash
+     xattr -dr com.apple.quarantine /Applications/TermDeck.app
+     ```
+
+Each release includes a `.sha256` file to check the download. The build is signed ad hoc, so after an update macOS may ask again for Keychain and folder access.
 
 ![TermDeck: session tree, SSH terminal and live server stats](docs/screenshots/terminal.png)
 
@@ -10,7 +30,7 @@ It gives you a folder tree of saved sessions, a Keychain vault so you aren't ask
 
 ---
 
-## Features
+## Features: SSH client, SFTP browser, RDP and AWS SSM for macOS
 
 **Sessions and vault**
 - **Session tree**: nested folders, drag and drop of sessions and folders, search, Connect All on a folder, Move to…, duplicate, and per-session icon, color and theme. Each server shows its OS logo (Ubuntu, Debian, Alpine, Red Hat, Windows…) once you have connected to it.
@@ -82,12 +102,14 @@ It gives you a folder tree of saved sessions, a Keychain vault so you aren't ask
 
 ## Requirements
 
-- macOS 14 (Sonoma) or later, on Apple Silicon. The build expects Homebrew under `/opt/homebrew`.
+- macOS 14 (Sonoma) or later, on Apple Silicon.
+- To only run TermDeck, [download a release](#download); nothing below is needed except the optional tools.
+- To build it yourself: Homebrew under `/opt/homebrew`.
 - The Xcode Command Line Tools with a Swift 6 toolchain. Full Xcode is not needed.
 - FreeRDP 3 from Homebrew: `brew install freerdp`.
 - Optional: the AWS CLI and Session Manager plugin for SSM sessions. Windows App or Royal TSX for external RDP.
 
-## Build and run
+## Build from source
 
 ```bash
 brew install freerdp            # once
@@ -97,6 +119,13 @@ open dist/TermDeck.app
 ```
 
 The script builds in release mode and bundles the FreeRDP, WinPR and OpenSSL dylibs into `Contents/Frameworks`, so the app is self-contained. It then signs the app with the hardened runtime.
+
+A build against Homebrew's FreeRDP includes GPL codecs (see [NOTICE](NOTICE)). To build what the releases ship, without them (needs `cmake`):
+
+```bash
+scripts/build-rdp-deps.sh "$PWD/.build-rdp"
+TERMDECK_RDP_PREFIX="$PWD/.build-rdp" scripts/build-app.sh
+```
 
 **Signing.** By default the app is signed ad hoc, and then macOS forgets Keychain "Always Allow" and folder-access approvals on every rebuild. To keep them:
 1. Create a self-signed code-signing certificate named **`TermDeck Local`** in Keychain Access (Certificate Assistant → Create a Certificate → Code Signing). The script finds it automatically.
@@ -181,4 +210,4 @@ Planned next, from [`docs/PLATFORM-ASSESSMENT.md`](docs/PLATFORM-ASSESSMENT.md) 
 
 ## License
 
-MIT. See [LICENSE](LICENSE). A built TermDeck.app also bundles FreeRDP, WinPR, OpenSSL and the libraries they link to, each under its own licence. [NOTICE](NOTICE) lists them, and the build copies their licence texts into the app.
+MIT. See [LICENSE](LICENSE). The released app also bundles FreeRDP, WinPR and OpenSSL (all Apache-2.0). [NOTICE](NOTICE) lists the bundled libraries, and the build copies their licence texts into the app.
